@@ -48,11 +48,16 @@ def pareto_nbd(df, weeks):
     return btyd(df, weeks, ParetoNBDFitter())
 
 
-def xgboost(df, cal, start, cal_end, weeks):
+def make_train_set(cal, start, cal_end):
     # split the calibration period again: features on the first half, labels on the second half
     mid = start + (cal_end - start) / 2
     train = make_features(cal[cal["date"] < mid], cal[cal["date"] >= mid], mid)
     label_weeks = (cal_end - mid).days / 7
+    return train, label_weeks
+
+
+def xgboost(df, cal, start, cal_end, weeks):
+    train, label_weeks = make_train_set(cal, start, cal_end)
 
     grid = {"max_depth": [2, 3, 4], "n_estimators": [100, 300], "learning_rate": [0.05]}
     clf = GridSearchCV(XGBClassifier(random_state=0), grid, cv=5, scoring="roc_auc")

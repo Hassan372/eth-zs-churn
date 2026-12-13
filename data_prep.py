@@ -1,4 +1,29 @@
+import io
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import lifetimes
 import pandas as pd
+
+RETAIL_URL = "https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip"
+
+
+def download_data(data_dir):
+    # get the raw data if it is not there yet
+    data_dir.mkdir(exist_ok=True)
+
+    # CDNOW is in the lifetimes package (with a header line)
+    if not (data_dir / "CDNOW_master.txt").exists():
+        src = Path(lifetimes.__file__).parent / "datasets" / "CDNOW_master.txt"
+        lines = src.read_text().splitlines(keepends=True)
+        (data_dir / "CDNOW_master.txt").write_text("".join(lines[1:]))
+
+    # Online Retail II from UCI
+    if not (data_dir / "online_retail_II.xlsx").exists():
+        print("downloading", RETAIL_URL)
+        with urllib.request.urlopen(RETAIL_URL) as r:
+            zipfile.ZipFile(io.BytesIO(r.read())).extract("online_retail_II.xlsx", data_dir)
 
 
 def clean_cdnow(raw):
@@ -61,9 +86,9 @@ def make_features(cal, hold, cal_end):
     df["recency"] = (last - first).dt.days / 7
     df["T"] = (cal_end - first).dt.days / 7
     df["monetary"] = g["amount"].mean()
-    df["gap_mean"] = gaps.groupby(cal["customer_id"]).mean()   # NaN if less than 2 purchases
-    df["gap_std"] = gaps.groupby(cal["customer_id"]).std()     # NaN if less than 3 purchases
-    df["rate"] = df["frequency"] / df["T"]                     # repeat purchases per week
+    df["gap_mean"] = gaps.groupby(cal["customer_id"]).mean()  # NaN if only 1 purchase
+    df["gap_std"] = gaps.groupby(cal["customer_id"]).std()
+    df["rate"] = df["frequency"] / df["T"]  # repeat purchases per week
     df["weeks_since_last"] = df["T"] - df["recency"]
 
     df["n_holdout"] = hold.groupby("customer_id").size()
