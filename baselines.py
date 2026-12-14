@@ -29,8 +29,11 @@ def naive(df, weeks):
     return evaluate(df, churn_prob, n_pred, churn_score=df["weeks_since_last"]), weekly
 
 
-def btyd(df, weeks, model):
-    model.fit(df["frequency"], df["recency"], df["T"])
+def btyd(df, weeks, model, train_df=None):
+    # fit on train_df if given (used in the experiments), otherwise on df itself
+    if train_df is None:
+        train_df = df
+    model.fit(train_df["frequency"], train_df["recency"], train_df["T"])
     p_alive = model.conditional_probability_alive(df["frequency"], df["recency"], df["T"])
     n_pred = model.conditional_expected_number_of_purchases_up_to_time(weeks, df["frequency"], df["recency"], df["T"])
 
@@ -40,12 +43,12 @@ def btyd(df, weeks, model):
     return evaluate(df, 1 - p_alive, n_pred), np.diff(cum)
 
 
-def bgnbd(df, weeks):
-    return btyd(df, weeks, BetaGeoFitter())
+def bgnbd(df, weeks, train_df=None):
+    return btyd(df, weeks, BetaGeoFitter(), train_df)
 
 
-def pareto_nbd(df, weeks):
-    return btyd(df, weeks, ParetoNBDFitter())
+def pareto_nbd(df, weeks, train_df=None):
+    return btyd(df, weeks, ParetoNBDFitter(), train_df)
 
 
 def make_train_set(cal, start, cal_end):
@@ -56,7 +59,7 @@ def make_train_set(cal, start, cal_end):
     return train, label_weeks
 
 
-def xgboost(df, cal, start, cal_end, weeks):
+def xgboost(df, cal, start, cal_end, weeks, verbose=True):
     train, label_weeks = make_train_set(cal, start, cal_end)
 
     grid = {"max_depth": [2, 3, 4], "n_estimators": [100, 300], "learning_rate": [0.05]}
@@ -64,7 +67,8 @@ def xgboost(df, cal, start, cal_end, weeks):
     clf.fit(train[FEATURES], train["churn"])
     reg = GridSearchCV(XGBRegressor(random_state=0), grid, cv=5, scoring="neg_mean_absolute_error")
     reg.fit(train[FEATURES], train["n_holdout"])
-    print("best params:", clf.best_params_, reg.best_params_)
+    if verbose:
+        print("best params:", clf.best_params_, reg.best_params_)
 
     churn_prob = clf.predict_proba(df[FEATURES])[:, 1]
     # label window is shorter than the holdout, so we scale the counts

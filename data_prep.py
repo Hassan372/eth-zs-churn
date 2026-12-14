@@ -52,10 +52,13 @@ def to_daily(df):
     return df.groupby(["customer_id", "date"], as_index=False)[["quantity", "amount"]].sum()
 
 
-def split_data(daily, start, cal_weeks, cohort_weeks):
+def split_data(daily, start, cal_weeks, cohort_weeks, hold_weeks=None):
+    # by default the holdout has the same length as the calibration
+    if hold_weeks is None:
+        hold_weeks = cal_weeks
     start = pd.Timestamp(start)
     cal_end = start + pd.Timedelta(weeks=cal_weeks)
-    hold_end = cal_end + pd.Timedelta(weeks=cal_weeks)
+    hold_end = cal_end + pd.Timedelta(weeks=hold_weeks)
 
     # keep customers whose first purchase is early in the calibration period
     first = daily.groupby("customer_id")["date"].min()

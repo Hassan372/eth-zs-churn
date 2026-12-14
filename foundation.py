@@ -1,10 +1,12 @@
 import numpy as np
 import pandas as pd
+
+# baselines (xgboost) has to be imported before torch, otherwise xgboost crashes on mac
+from baselines import FEATURES, evaluate, make_train_set
+
 import torch
 from chronos import BaseChronosPipeline
 from tabpfn import TabPFNClassifier, TabPFNRegressor
-
-from baselines import FEATURES, evaluate, make_train_set
 
 
 def tabpfn(df, cal, start, cal_end, weeks, n_context=3000, seed=0):
