@@ -1,0 +1,11 @@
+numpy==2.4.6
+pandas==3.0.3
+matplotlib==3.11.0
+openpyxl==3.1.5
+scikit-learn==1.9.0
+xgboost==3.4.1
+lifetimes==0.11.3
+torch==2.15.0
+tabpfn==10.3.0
+chronos-forecasting==3.0.0
+jupyter

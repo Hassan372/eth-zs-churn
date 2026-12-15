@@ -9,7 +9,12 @@ from chronos import BaseChronosPipeline
 from tabpfn import TabPFNClassifier, TabPFNRegressor
 
 
-def tabpfn(df, cal, start, cal_end, weeks, n_context=3000, seed=0):
+def predict_batches(f, X, size=5000):
+    # predict in batches, otherwise out of memory on mac with all the CDNOW customers
+    return np.concatenate([f(X[i:i + size]) for i in range(0, len(X), size)])
+
+
+def tabpfn(df, cal, start, cal_end, weeks, n_context=3000, seed=0, presets=None):
     # same train set as xgboost, tabpfn only uses it as context (no training)
     train, label_weeks = make_train_set(cal, start, cal_end)
     if len(train) > n_context:
@@ -17,11 +22,11 @@ def tabpfn(df, cal, start, cal_end, weeks, n_context=3000, seed=0):
 
     clf = TabPFNClassifier(random_state=seed)
     clf.fit(train[FEATURES], train["churn"])
-    reg = TabPFNRegressor(random_state=seed)
+    reg = TabPFNRegressor(random_state=seed, presets=presets)
     reg.fit(train[FEATURES], train["n_holdout"])
 
-    churn_prob = clf.predict_proba(df[FEATURES])[:, 1]
-    n_pred = np.clip(reg.predict(df[FEATURES]), 0, None) * weeks / label_weeks
+    churn_prob = predict_batches(clf.predict_proba, df[FEATURES])[:, 1]
+    n_pred = np.clip(predict_batches(reg.predict, df[FEATURES]), 0, None) * weeks / label_weeks
     weekly = np.full(weeks, n_pred.sum() / weeks)
     return evaluate(df, churn_prob, n_pred), weekly
 
