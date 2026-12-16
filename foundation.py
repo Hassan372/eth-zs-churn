@@ -31,9 +31,9 @@ def tabpfn(df, cal, start, cal_end, weeks, n_context=3000, seed=0, presets=None)
     return evaluate(df, churn_prob, n_pred), weekly
 
 
-def load_chronos():
+def load_chronos(size="small"):
     torch.set_num_threads(1)  # fix freeze on mac after xgboost
-    return BaseChronosPipeline.from_pretrained("amazon/chronos-bolt-small", device_map="cpu")
+    return BaseChronosPipeline.from_pretrained(f"amazon/chronos-bolt-{size}", device_map="cpu")
 
 
 def weekly_counts(cal, start, cal_end, ids):

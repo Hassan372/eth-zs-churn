@@ -12,7 +12,7 @@ We compare pretrained foundation models used zero-shot (TabPFN, Chronos-Bolt) wi
 - `data_prep.py`: download, cleaning, calibration / holdout split, features
 - `baselines.py`: naive, BG/NBD, Pareto/NBD, XGBoost, metrics
 - `foundation.py`: TabPFN and Chronos-Bolt (zero-shot)
-- `lstm.py`: LSTM trained on the weekly purchase series
+- `lstm.py`: LSTM trained on the weekly purchase series, and our hybrid model (LSTM + RFM features, ensemble of 5 seeds)
 - `experiments.py`: cohort size, history length and robustness experiments
 - `results/`: saved results of the experiments (csv)
 
@@ -34,7 +34,7 @@ The raw data is included in `data/`. If the files are missing, the first cells d
 
 TabPFN needs a (free) license: the first time, it opens a browser to log in at Prior Labs and accept the license. The model weights of TabPFN and Chronos are downloaded automatically.
 
-The experiments of sections 5 and 6 take about 45 min in total, so the results are saved in `results/` and loaded if the csv files exist. Delete them to run the experiments again. All random seeds are fixed.
+The experiments of sections 5, 6 and 7 take about 50 min in total, so the results are saved in `results/` and loaded if the csv files exist. Delete them to run the experiments again. All random seeds are fixed.
 
 ## Notebook sections
 
@@ -44,8 +44,9 @@ The experiments of sections 5 and 6 take about 45 min in total, so the results a
 4. Foundation models (TabPFN, Chronos) and LSTM, main results table
 5. Main experiment: number of training customers and length of the history
 6. Robustness checks
+7. Our own model: hybrid LSTM (and Chronos-Bolt base)
 
-Running time on our MacBook: sections 1-4 about 10 min, sections 5-6 about 45 min if `results/` is empty.
+Running time on our MacBook: sections 1-4 about 10 min, sections 5-7 about 50 min if `results/` is empty.
 
 ## Notes
 
