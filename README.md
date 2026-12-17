@@ -1,6 +1,6 @@
 # Zero-shot foundation models for customer churn prediction
 
-ML4Science project (CS-433, EPFL) with ETH Zurich, mentor: Patrick Bachmann.
+ML4Science project (CS-433, EPFL) with the Chair of Technology Marketing, ETH Zurich, mentor: Patrick Bachmann.
 
 Team: Hassan Baddour, Helena Jovic, Anas El Madhi
 
