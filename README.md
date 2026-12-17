@@ -45,6 +45,7 @@ The experiments of sections 5, 6 and 7 take about 50 min in total, so the result
 5. Main experiment: number of training customers and length of the history
 6. Robustness checks
 7. Our own model: hybrid LSTM (and Chronos-Bolt base)
+8. Conclusion
 
 Running time on our MacBook: sections 1-4 about 10 min, sections 5-7 about 50 min if `results/` is empty.
 
